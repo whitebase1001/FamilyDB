@@ -971,7 +971,7 @@ body{ overflow:hidden; padding-bottom:0; }
   padding-bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
 }
 
-/* ----- 細いヘッダー（常時表示） ----- */
+/* ----- 細いヘッダー（「いま」だけ表示。他のタブでは場所を空ける） ----- */
 .topbar{
   display:-webkit-flex; display:flex;
   -webkit-align-items:center; align-items:center;
@@ -1825,7 +1825,7 @@ body.landscape-preview .checker-belongings .check-box{
   width:20px; height:20px; margin-right:5px; }
 
 /* ===== 習い事・お手伝い（排他）・分割入力 ===== */
-.time-badge,.exclusive-badge,.split-badge{
+.time-badge,.exclusive-badge,.split-badge,.assignee-badge{
   display:inline-block; vertical-align:3px; margin-left:8px;
   font-size:.68rem; font-weight:800; border-radius:999px; padding:2px 9px;
   font-variant-numeric:tabular-nums; white-space:nowrap;
@@ -1833,6 +1833,36 @@ body.landscape-preview .checker-belongings .check-box{
 .time-badge{ background:var(--blue-soft); color:var(--blue); }
 .exclusive-badge{ background:var(--amber-soft); color:var(--amber); }
 .split-badge{ background:var(--green-soft); color:var(--green); }
+.assignee-badge.kid-1-badge{ background:var(--kid1-soft); color:var(--kid1); }
+.assignee-badge.kid-2-badge{ background:var(--kid2-soft); color:var(--kid2); }
+/* 「どちらか1人」のテキスト自体がボタン。タップでその行の中に
+   説明を開く。見た目はバッジのままにして目立たせない。
+   当たり判定だけ見えない範囲で広げる */
+.exclusive-badge-btn{
+  position:relative; border:0; cursor:pointer;
+  font-family:inherit; line-height:1.35;
+}
+.exclusive-badge-btn:after{
+  content:""; position:absolute; left:-6px; right:-6px; top:-11px; bottom:-11px;
+}
+.exclusive-badge-btn:active{ opacity:.65; }
+.exclusive-badge-btn:focus-visible{ outline:3px solid var(--blue); outline-offset:2px; }
+.chore-exclusive-note{
+  display:block; margin-top:7px; padding:8px 11px; border-radius:11px;
+  background:var(--amber-soft); color:var(--ink);
+  font-size:.86rem; font-weight:700; line-height:1.55;
+}
+/* 持ち物：見出し行を無くし、リセットと花丸は子供の見出しに寄せる */
+.kid-head-reset{ -webkit-flex:none; flex:none; margin-left:10px; }
+.kid-head-name .hanamaru-badge{ margin-left:9px; font-size:.92rem; vertical-align:middle; }
+.kid-head-name .hanamaru{ width:30px; height:30px; }
+/* 管理：お手伝いの対象（両方／片方の子） */
+.chore-assignee-label{
+  display:-webkit-inline-flex; display:inline-flex;
+  -webkit-align-items:center; align-items:center;
+  font-weight:800; color:var(--ink-2); margin:0 12px 8px 0; min-height:44px;
+}
+.chore-assignee-label select{ width:auto; margin-left:7px; }
 .check-item.is-inactive{
   background:var(--item-bg); border-style:dashed; opacity:.62;
 }
@@ -1842,7 +1872,6 @@ body.landscape-preview .checker-belongings .check-box{
   display:block; font-size:.82rem; font-weight:700; color:var(--ink-2); margin-top:2px;
 }
 .check-label-wrap{ min-width:0; }
-.chore-note-line{ color:var(--ink-2); font-weight:700; font-size:.95rem; margin:0 0 10px; }
 .split-overlay{
   position:fixed; left:0; top:0; right:0; bottom:0; z-index:90;
   background:rgba(20,24,30,.55);
@@ -3693,7 +3722,8 @@ body.night .section-tab.is-active{
   border-color:var(--kid2); background:var(--kid2-soft); }
 .now-kid-column .kid-countdown strong,
 .kid-column .kid-countdown strong{ color:var(--kid); }
-.now-kid-column .kid-countdown.is-urgent strong{ color:var(--red); }
+.now-kid-column .kid-countdown.is-urgent strong,
+.kid-column .kid-countdown.is-urgent strong{ color:var(--red); }
 .now-kid-column .now-remain-num,
 .now-kid-column .now-break-num{ color:var(--kid); }
 .now-kid-column .now-remain-total.is-done .now-remain-num,
@@ -4389,37 +4419,6 @@ body.landscape-preview .preview-return-btn{ min-height:34px; padding:4px 11px; }
 .mode-switch-info{
   margin:0; font-weight:800; line-height:1.6; color:var(--ink);
 }
-.now-mode-row{
-  display:-webkit-flex; display:flex;
-  -webkit-align-items:center; align-items:center;
-  -webkit-flex:none; flex:none; margin-bottom:8px; min-width:0;
-}
-.now-mode-chip{
-  -webkit-flex:none; flex:none;
-  border:none; cursor:pointer;
-  font-family:"M PLUS Rounded 1c",sans-serif; font-weight:800; font-size:.95rem;
-  border-radius:999px; padding:6px 14px; min-height:38px;
-  background:var(--green-soft); color:var(--green);
-}
-.now-mode-chip.is-preview{
-  background:var(--amber); color:#fff;
-  box-shadow:inset 0 0 0 2px rgba(255,255,255,.65);
-}
-body.night .now-mode-chip.is-preview{ color:#14181e; }
-.now-mode-chip:focus-visible{ outline:3px solid var(--blue); outline-offset:2px; }
-.now-mode-hint{
-  margin-left:10px; color:var(--ink-3); font-weight:700; font-size:.78rem;
-  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;
-}
-@media (max-width:700px){
-  .now-mode-row{ margin-bottom:6px; }
-  .now-mode-chip{ font-size:.85rem; min-height:34px; padding:5px 11px; }
-  .now-mode-hint{ font-size:.7rem; margin-left:7px; }
-}
-body.landscape-preview .now-mode-row{ margin-bottom:5px; }
-body.landscape-preview .now-mode-chip{ font-size:.82rem; min-height:30px; padding:3px 10px; }
-
-
 /* ============================================================
    レスポンシブ最終調整（iPad横向き1024x768を最低ライン、
    iPhone 15 Pro Max 横932x430／縦430x932、新しめiPad 1180x820）
@@ -4596,9 +4595,7 @@ body.mode-day .kid-column .checker-body.is-split .glass-scene{
   .preview-bar{ padding:4px 10px; margin-bottom:6px; font-size:.84rem; }
   .preview-bar-text small{ display:inline; margin-left:8px; font-size:.78rem; }
   .preview-return-btn{ min-height:36px; padding:5px 12px; }
-  .now-mode-row{ margin-bottom:5px; }
-  .now-mode-chip{ min-height:30px; padding:3px 11px; font-size:.85rem; }
-  .section-tabs{ margin-top:6px; }
+      .section-tabs{ margin-top:6px; }
   .section-tab{ min-height:46px; padding:4px 4px; }
   /* いま：右上下2段を高さ内に収める */
   .now-family-card{ padding:9px 12px; margin-right:9px; }
@@ -4692,10 +4689,6 @@ body.mode-day .kid-column .checker-body.is-split .glass-scene{
   .now-garbage-line{ padding:5px 9px; font-size:.82rem; }
   .now-garbage-line small{ display:inline; margin-left:6px; }
   .day-segment button,.add-oneoff-btn{ min-height:36px; padding:5px 14px; }
-  .chore-note-line{
-    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-    margin-bottom:6px; font-size:.84rem;
-  }
   .preview-bar-text{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .preview-bar-text small{ display:none; }
   .now-kid-side,.now-kid-body{
@@ -4845,6 +4838,138 @@ body.landscape-preview .preview-bar-text small{
   display:inline; margin-left:8px;
 }
 
+
+/* ============================================================
+   フルーツポンチのグラス：一時表示＋完成時の常時表示
+   ------------------------------------------------------------
+   普段は持ち物リストを列いっぱいに使い、グラスは入れた／
+   外したときだけリストの上にポップ表示する（タップは通すので
+   続けてチェックできる）。全部完成したらグラスを常時表示し、
+   タップで持ち物リストへ戻る。
+   ============================================================ */
+.checker-body.is-belongings{ position:relative; }
+.kid-column .glass-pop{
+  position:absolute; left:50%; top:50%; z-index:6;
+  width:84%; max-width:340px;
+  -webkit-transform:translate(-50%,-50%); transform:translate(-50%,-50%);
+  pointer-events:none;
+}
+/* 登場アニメーションは、グラスが隠れた状態から出るときだけ再生する。
+   表示中のグラスは再描画（フルーツが抜けたあとの後片付けや、
+   続けてのチェック）で作り直されても「どこん」と再登場しない。 */
+.kid-column .glass-pop.is-entering{
+  -webkit-animation:glassPop .35s cubic-bezier(.2,1.4,.4,1);
+  animation:glassPop .35s cubic-bezier(.2,1.4,.4,1);
+}
+.kid-column .glass-done.is-entering{
+  -webkit-animation:glassDoneIn .35s cubic-bezier(.2,1.4,.4,1);
+  animation:glassDoneIn .35s cubic-bezier(.2,1.4,.4,1);
+}
+@-webkit-keyframes glassDoneIn{
+  0%{ -webkit-transform:scale(.96); opacity:0; }
+  100%{ -webkit-transform:scale(1); opacity:1; }
+}
+@keyframes glassDoneIn{
+  0%{ transform:scale(.96); opacity:0; }
+  100%{ transform:scale(1); opacity:1; }
+}
+/* グラスが登場したときは、グラスが落ち着いてからフルーツが入る／出る。
+   遅延中は開始キーフレームを当てる（入るときは見えず、出るときは
+   グラスの中にいる）ので、登場と同時に動いて見えない。 */
+.glass-wrap .glass-scene .fruit-in-glass.just-in.is-delayed,
+.glass-wrap .glass-scene .fruit-in-glass.just-out.is-delayed{
+  -webkit-animation-delay:.42s; animation-delay:.42s;
+  -webkit-animation-fill-mode:both; animation-fill-mode:both;
+}
+@-webkit-keyframes glassPop{
+  0%{ -webkit-transform:translate(-50%,-46%) scale(.82); opacity:0; }
+  100%{ -webkit-transform:translate(-50%,-50%) scale(1); opacity:1; }
+}
+@keyframes glassPop{
+  0%{ transform:translate(-50%,-46%) scale(.82); opacity:0; }
+  100%{ transform:translate(-50%,-50%) scale(1); opacity:1; }
+}
+.kid-column .glass-pop .glass-wrap{
+  height:238px; margin:0; border-width:2px;
+  box-shadow:0 14px 34px rgba(30,36,45,.28);
+}
+.kid-column .glass-pop .glass-scene,
+body.mode-day .kid-column .glass-pop .glass-scene{
+  width:290px; height:203px; margin-left:-145px;
+  top:50%; bottom:auto;
+  -webkit-transform:translateY(-50%); transform:translateY(-50%);
+}
+.kid-column .glass-pop .glass-empty-msg{ top:14px; }
+.kid-column .glass-done{
+  -webkit-flex:1; flex:1; min-height:0; width:100%;
+  display:-webkit-flex; display:flex;
+  -webkit-flex-direction:column; flex-direction:column;
+  background:transparent; border:none; padding:0; color:inherit;
+  text-align:center;
+}
+.kid-column .glass-done:focus-visible{
+  outline:3px solid var(--kid); outline-offset:2px; border-radius:18px;
+}
+.kid-column .glass-done .glass-wrap{
+  -webkit-flex:1; flex:1; min-height:0; width:100%;
+  height:auto; margin:0; border-width:2px;
+}
+.kid-column .glass-done .glass-scene,
+body.mode-day .kid-column .glass-done .glass-scene{
+  width:350px; height:245px; margin-left:-175px;
+  top:50%; bottom:auto;
+  -webkit-transform:translateY(-54%); transform:translateY(-54%);
+}
+.glass-done-hint{
+  -webkit-flex:none; flex:none; margin-top:9px;
+  font-family:"M PLUS Rounded 1c",sans-serif;
+  font-weight:800; font-size:.95rem; color:var(--ink-2);
+}
+.glass-reopen-btn{
+  -webkit-flex:none; flex:none; margin-left:auto;
+  border:1.5px solid var(--kid); background:var(--kid-soft); color:var(--kid);
+  border-radius:999px; padding:5px 14px; min-height:38px;
+  font-family:"M PLUS Rounded 1c",sans-serif;
+  font-weight:800; font-size:.86rem; white-space:nowrap;
+}
+.glass-reopen-btn:focus-visible{ outline:3px solid var(--kid); outline-offset:2px; }
+@media (max-height:540px){
+  .kid-column .glass-pop .glass-wrap{ height:176px; }
+  .kid-column .glass-pop .glass-scene,
+  body.mode-day .kid-column .glass-pop .glass-scene{
+    width:224px; height:157px; margin-left:-112px;
+  }
+  .kid-column .glass-done .glass-scene,
+  body.mode-day .kid-column .glass-done .glass-scene{
+    width:252px; height:176px; margin-left:-126px;
+  }
+  .glass-done-hint{ font-size:.84rem; margin-top:6px; }
+}
+body.landscape-preview .kid-column .glass-pop .glass-wrap{ height:176px; }
+body.landscape-preview .kid-column .glass-pop .glass-scene,
+body.landscape-preview.mode-day .kid-column .glass-pop .glass-scene{
+  width:224px; height:157px; margin-left:-112px;
+}
+body.landscape-preview .kid-column .glass-done .glass-scene,
+body.landscape-preview.mode-day .kid-column .glass-done .glass-scene{
+  width:252px; height:176px; margin-left:-126px;
+}
+@media (max-width:560px){
+  .kid-column .glass-pop .glass-wrap{ height:200px; }
+  .kid-column .glass-pop .glass-scene,
+  body.mode-day .kid-column .glass-pop .glass-scene{
+    width:244px; height:171px; margin-left:-122px;
+  }
+  .kid-column .glass-done .glass-scene,
+  body.mode-day .kid-column .glass-done .glass-scene{
+    width:280px; height:196px; margin-left:-140px;
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  .kid-column .glass-pop.is-entering,
+  .kid-column .glass-done.is-entering{ animation:none; -webkit-animation:none; }
+}
+
 </style>
 </head>
 <body>
@@ -4857,9 +4982,9 @@ body.landscape-preview .preview-bar-text small{
 <div class="admin-hold-hint" id="adminHoldHint" aria-hidden="true">管理画面を開いています…</div>
 
 <main class="dashboard">
-<!-- ===== 細いヘッダー：日付・時刻・天気概要・ごみ（常時表示） =====
+<!-- ===== 細いヘッダー：日付・時刻・天気概要・ごみ（「いま」だけ表示） =====
      日付／天気／ごみのどこを押しても大人向け詳細（予定・天気・ごみ）へ移る -->
-<header class="topbar">
+<header class="topbar" id="topbar">
   <button type="button" class="topbar-link topbar-date-link" data-open-info="schedule"
     aria-label="今日の予定の詳細を開く" aria-controls="view-info">
     <span class="topbar-date">
@@ -5068,7 +5193,7 @@ body.landscape-preview .preview-bar-text small{
       <div class="admin-segment-panel" data-admin-segment-panel="today:chores" hidden>
   <section class="admin-card">
     <h2>今日のお手伝いの調整</h2>
-    <p class="admin-help">誰がやったか、排他の分割額、その日だけの金額を直せます。子供ごとの金額は空欄＝やっていない、0＝参加したが0パパスです。「反映」するとパパス残高にその場で反映されます。排他のものは合計がその日の金額を超えられません。</p>
+    <p class="admin-help">誰がやったか、排他の分割額、その日だけの金額を直せます。片方の子だけのお手伝いは、その子の金額だけを直せます。子供ごとの金額は空欄＝やっていない、0＝参加したが0パパスです。「反映」するとパパス残高にその場で反映されます。排他のものは合計がその日の金額を超えられません。</p>
     <div id="adminTodayChores"></div>
   </section>
       </div>
@@ -5193,13 +5318,16 @@ body.landscape-preview .preview-bar-text small{
 
       </div>
       <div class="admin-segment-panel" data-admin-segment-panel="master:choreMasters" hidden>
-  <!-- お手伝いの登録（2人共通） -->
+  <!-- お手伝いの登録（対象：両方／片方の子） -->
   <section class="admin-card">
-    <h2>お手伝いの登録（2人共通・パパスがもらえる）</h2>
+    <h2>お手伝いの登録（パパスがもらえる）</h2>
     <p class="admin-help">
       お手伝いは毎日必須ではなく、スタンプ・花丸の対象外です。やったらパパス（1パパス＝1円相当）がもらえます。
-      「排他」をONにすると、どちらか1人がやればもう片方は「◯◯がやった」と非活性になり、
-      非活性側を押すと二人で分けた分を入力できます（合計は設定額を超えません）。
+      「対象」で、両方の子のお手伝いか、片方の子だけのお手伝いかを選べます。
+      片方の子だけのものは、その子のボタンだけが出ます（排他の設定は不要です）。
+      両方のときだけ「排他」を選べます。排他をONにすると、どちらか1人がやれば
+      もう片方は「◯◯がやった」と非活性になり、非活性側を押すと二人で分けた分を
+      入力できます（合計は設定額を超えません）。
       実施できる曜日を限定することもできます（全部チェック＝毎日）。
     </p>
     <div class="admin-scroll-list" id="adminChores"></div>
@@ -5375,7 +5503,7 @@ body.landscape-preview .preview-bar-text small{
         <div class="field">
           <label>「いま」の時間帯の切り替わり</label>
           <p class="mode-switch-info" id="modeSwitchInfo"></p>
-          <div class="hint">昼は家族の予定と今日の習い事、夕方・夜はあしたの持ち物、夜〜朝は今日の持ち物と出発カウントダウンが主役です。表示確認は、通常画面の上部にある時間帯ラベル（「昼モード」など）をタップすると、朝→昼→夕方・夜→深夜・朝→実時刻の順に切り替わります。</div>
+          <div class="hint">昼は家族の予定と今日の習い事、夕方・夜はあしたの持ち物、夜〜朝は今日の持ち物と出発カウントダウンが主役です。表示確認は、「いま」画面の上部にある時間帯ラベル（「昼モード」など）をタップすると、朝→昼→夕方・夜→深夜・朝→実時刻の順に切り替わります。</div>
         </div>
       </div>
       <div class="family-settings-col is-wide">
@@ -5506,7 +5634,7 @@ body.landscape-preview .preview-bar-text small{
         <li><strong>子供</strong>：子供＝1人目／2人目、名前＝子供の名前、就寝・出発＝時刻、色＝<code>#2563eb</code> のような色コード、または青・オレンジ・緑・紫・ピンクなどの色名。</li>
         <li><strong>習い事マスタ</strong>：名前、属性＝習い事／タスク、自動完了＝○／×、持ち物＝「クライミングシューズ、タオル」のように「、」区切り。フルーツはチェック時に自動で選ばれるので書きません。</li>
         <li><strong>曜日配置</strong>：子供＝1人目／2人目／両方（空欄も両方）、曜日＝月〜日・毎日（「月・火」「平日」も可）、名前＝マスタの名前、開始・終了＝時刻。</li>
-        <li><strong>お手伝い</strong>：名前、金額＝パパス、排他＝○／×、曜日＝実施できる曜日（空欄・毎日は全曜日）。</li>
+        <li><strong>お手伝い</strong>：子供＝1人目／2人目／両方（空欄も両方。片方の子だけのお手伝いにできます）、名前、金額＝パパス、排他＝○／×（両方のときだけ有効。片方の子だけなら不要）、曜日＝実施できる曜日（空欄・毎日は全曜日）。</li>
         <li><strong>持ち物</strong>：子供、曜日（毎日＝毎日共通）、名前、メモ（任意）、区分＝学校／その他（任意・空欄は学校）。フルーツはチェック時に自動で選ばれるので書きません。旧シートのフルーツ列や「タオル:メロン」のような指定は読み飛ばします。持ち物リストでは学校・習い事ごと・その他にセクション分けされます。</li>
       </ul>
       <p>時刻は 17:00 や 17時30分、○／×は ON／OFF でも読み取れます。まず下のテンプレートをダウンロードして、記入例を書き換えるのがおすすめです。</p>
@@ -5961,11 +6089,26 @@ function emptyPlacements() {
   SCOPES.forEach(function (scope) { out[scope] = { c1: [], c2: [] }; });
   return out;
 }
-/* お手伝い: 2人共通。金額・排他・実施できる曜日（空＝毎日） */
-function makeChore(label, note, points, exclusive, days) {
+/* お手伝い: 対象（assignee: "both"=両方 / "c1" / "c2"=片方の子だけ）・
+   金額・排他・実施できる曜日（空＝毎日）。
+   排他は両方のときだけ意味があるので、片方の子だけなら常にOFFにする。 */
+function choreAssignee(chore) {
+  return chore && (chore.assignee === "c1" || chore.assignee === "c2")
+    ? chore.assignee : "both";
+}
+function choreForChild(chore, cid) {
+  var a = choreAssignee(chore);
+  return a === "both" || a === cid;
+}
+function choreExclusive(chore) {
+  return choreAssignee(chore) === "both" && !!(chore && chore.exclusive);
+}
+function makeChore(label, note, points, exclusive, days, assignee) {
+  var a = (assignee === "c1" || assignee === "c2") ? assignee : "both";
   return { id: uid(), label: label || "", note: note || "",
            points: (typeof points === "number" ? points : 10),
-           exclusive: !!exclusive, days: days || [] };
+           assignee: a,
+           exclusive: a === "both" && !!exclusive, days: days || [] };
 }
 function emptyChildLists() { return { belongings: [] }; }
 function emptyScope() { return { c1: emptyChildLists(), c2: emptyChildLists() }; }
@@ -6146,7 +6289,11 @@ function normalizeChoreItem(raw) {
     note: typeof raw.note === "string" ? raw.note.slice(0, 60) : "",
     points: (typeof raw.points === "number" && isFinite(raw.points))
       ? Math.max(0, Math.min(999, Math.round(raw.points))) : 10,
-    exclusive: raw.exclusive === true, days: days
+    assignee: (raw.assignee === "c1" || raw.assignee === "c2")
+      ? raw.assignee : "both",
+    exclusive: raw.exclusive === true &&
+      raw.assignee !== "c1" && raw.assignee !== "c2",
+    days: days
   };
 }
 /* 旧「タスク」の振り分け先。宿題・歯みがきは習い事（パパスなし）、
@@ -7140,26 +7287,26 @@ function lessonDueInfo(child, item, targetDate, now, done) {
   }
   var info = kidModeInfo(child, now);
   if (info.countdownTo) {
+    /* 「ねるまで あと◯分」は各項目には出さない（狭い列ではみ出すため）。
+       近さの色分けだけ残す */
     var remain = Math.ceil((info.countdownTo - now) / 60000);
-    if (remain <= 30) return { level: "imminent", label: info.countdownLabel + "あと" + Math.max(remain, 0) + "分" };
-    if (remain <= 60) return { level: "soon", label: info.countdownLabel + "あと" + remain + "分" };
+    if (remain <= 30) return { level: "imminent", label: "" };
+    if (remain <= 60) return { level: "soon", label: "" };
   }
   return { level: "", label: "" };
 }
 function belongingDueInfo(info, remaining, now) {
+  /* 「ねるまで あと◯分」は各項目のバッジには出さない
+     （狭い列ではみ出すため）。名前の横の残り時間は見出し側で出す。
+     ここでは近さの色分けだけ残す */
   if (!remaining || !info.countdownTo) return { level: "", label: "" };
   var remain = Math.ceil((info.countdownTo - now) / 60000);
-  if (remain <= 30) {
-    return { level: "imminent",
-             label: info.countdownLabel + "あと" + Math.max(remain, 0) + "分" };
-  }
-  if (remain <= 60) {
-    return { level: "soon", label: info.countdownLabel + "あと" + remain + "分" };
-  }
+  if (remain <= 30) return { level: "imminent", label: "" };
+  if (remain <= 60) return { level: "soon", label: "" };
   return { level: "", label: "" };
 }
 function dueBadgeHTML(due) {
-  if (!due || !due.level) return "";
+  if (!due || !due.level || !due.label) return "";
   return '<span class="due-badge is-' + due.level + '">' + esc(due.label) + "</span>";
 }
 
@@ -7746,7 +7893,8 @@ function choresOnDate(targetDate) {
     var item = {
       id: chore.id, label: chore.label, note: chore.note || "",
       points: total, basePoints: chore.points || 0,
-      exclusive: !!chore.exclusive, days: chore.days || []
+      assignee: choreAssignee(chore),
+      exclusive: choreExclusive(chore), days: chore.days || []
     };
     return { item: item, todayOnly: false, auto: false,
              dayTotalOverridden: total !== (chore.points || 0) };
@@ -7769,7 +7917,7 @@ function ensureChoreState(targetKey, chore) {
   var st = settings.choreState[targetKey][chore.id];
   if (!st) {
     st = { label: chore.label, total: choreDayTotal(targetKey, chore),
-           exclusive: !!chore.exclusive };
+           exclusive: choreExclusive(chore) };
     settings.choreState[targetKey][chore.id] = st;
   }
   return st;
@@ -7820,7 +7968,7 @@ function syncChorePoints(targetKey) {
 function setChoreSolo(cid, chore, targetKey) {
   var st = ensureChoreState(targetKey, chore);
   var total = choreDayTotal(targetKey, chore);
-  st.label = chore.label; st.exclusive = !!chore.exclusive;
+  st.label = chore.label; st.exclusive = choreExclusive(chore);
   /* 排他で相手が参加していないときだけ全額。総額はその日の金額 */
   st.total = total;
   st[cid] = total;
@@ -7854,7 +8002,11 @@ function removeChoreParticipation(cid, chore, targetKey) {
 function todayItems(cid, type, targetDate) {
   var date = targetDate || new Date();
   if (type === "lessons") return lessonsOnDate(cid, date);
-  if (type === "chores") return choresOnDate(date);
+  if (type === "chores") {
+    return choresOnDate(date).filter(function (entry) {
+      return choreForChild(entry.item, cid);
+    });
+  }
   var scope = String(date.getDay());
   var targetKey = dateKey(date);
   var skips = settings.belongingSkips[targetKey] || {};
@@ -8132,7 +8284,7 @@ function syncTodayPointRecords(now) {
         var st = ensureChoreState(key, chore);
         st[cid] = day[cid][chore.id] || 0;
         var sum = (st.c1 || 0) + (st.c2 || 0);
-        if (chore.exclusive && sum > st.total) st.total = sum;
+        if (choreExclusive(chore) && sum > st.total) st.total = sum;
       }
     });
   });
@@ -8285,6 +8437,41 @@ function stampCalendarHTML(now) {
    さらにグラスの形のクリッピングで、落下中・解除中も外へ出ない。 */
 var animateFruitOutKey = ""; /* チェック解除で戻るフルーツのキー */
 var fruitOutTimer = null;
+/* グラスは常時表示しない（縦長で列の領域を圧迫するため）。
+   持ち物を入れた／外したときだけリストの上に一時表示し、
+   全部完成したらその日は常時表示に切り替える（タップで持ち物へ戻る）。
+   状態は表示だけのものなので保存しない。
+   キーは "子供ID|対象日"、値は "temp"（一時表示）/"done"（完成表示）/
+   "list"（完成後にタップで持ち物へ戻した） */
+var glassViewState = {};
+var glassTempTimers = {};
+/* 次の1回の描画でだけ効く演出フラグ（renderKidsの終わりで消す）。
+   glassEnterKey … 登場アニメーションを再生するグラス（"子供ID|対象日"）。
+     表示中のグラスが再描画で作り直されても再登場して見えないように、
+     隠れた状態から出るときだけ立てる。
+   fruitAnimDelayKey … グラスの登場を待ってから動くフルーツのチェックキー。
+     グラスがすでに出ているときは立てず、すぐ入る／出る。 */
+var glassEnterKey = "";
+var fruitAnimDelayKey = "";
+function glassStateKey(cid, targetKey) { return cid + "|" + targetKey; }
+function clearGlassTempTimer(key) {
+  if (glassTempTimers[key]) {
+    clearTimeout(glassTempTimers[key]);
+    delete glassTempTimers[key];
+  }
+}
+function showGlassTemp(cid, targetKey) {
+  var key = glassStateKey(cid, targetKey);
+  glassViewState[key] = "temp";
+  clearGlassTempTimer(key);
+  glassTempTimers[key] = setTimeout(function () {
+    delete glassTempTimers[key];
+    if (glassViewState[key] === "temp") {
+      delete glassViewState[key];
+      if ($("adminView").hidden) renderKids();
+    }
+  }, 2000);
+}
 function glassHalfWidthAt(y) {
   /* グラス内側の半幅。縁（y=46）で84、底（y=168）で64まで細くなる */
   var half = 84 - Math.max(0, y - 46) * (20 / 122);
@@ -8324,7 +8511,9 @@ function glassHTML(child, entries, info, forceLarge, emptyMessage) {
     cy = Math.max(46 + diam / 2, Math.min(178 - diam / 2, cy));
     var cls = "fruit-in-glass" +
       (checked && animateFruitKey === key ? " just-in" : "") +
-      (leaving ? " just-out" : "");
+      (leaving ? " just-out" : "") +
+      ((checked && animateFruitKey === key || leaving) &&
+       fruitAnimDelayKey === key ? " is-delayed" : "");
     var fruit = checked
       ? assignedFruit(child.id, entry.item.id, info.targetKey, entries)
       : (leavingFruit && leavingFruit.key === key &&
@@ -8357,9 +8546,13 @@ function glassHTML(child, entries, info, forceLarge, emptyMessage) {
     }).join("");
   }
   var msg = "";
+  /* 外したフルーツが抜けていく間は、空っぽ向けの案内を出さない */
+  var fruitLeaving = !!(leavingFruit &&
+    leavingFruit.targetKey === info.targetKey &&
+    leavingFruit.key.indexOf(child.id + ":") === 0);
   if (!entries.length) msg = '<div class="glass-empty-msg">持ち物は登録されていません</div>';
   else if (complete) msg = '<div class="glass-complete">かんぺき！フルーツポンチ完成</div>';
-  else if (doneCount === 0) msg = '<div class="glass-empty-msg">' + esc(emptyMessage || "タップするとフルーツがランダムに入るよ") + "</div>";
+  else if (doneCount === 0 && !fruitLeaving) msg = '<div class="glass-empty-msg">' + esc(emptyMessage || "タップするとフルーツがランダムに入るよ") + "</div>";
 
   return '<div class="glass-wrap" aria-hidden="true">' +
     '<div class="glass-scene">' +
@@ -8488,9 +8681,12 @@ function kidHeadHTML(child, idx, info, now, opts) {
   }
   var countdown = "";
   if (info.countdownTo && !opts.hideCountdown) {
+    /* 名前の横の残り時間（ねるまで／出発まで）は残す。
+       狭い列ではみ出すのは各項目のバッジの方で、見出しの横は別。
+       「いま」は朝の出発カウントダウンだけ（呼び出し側で絞る）。 */
     var remainMin = Math.ceil((info.countdownTo - now) / 60000);
-    countdown = '<span class="kid-countdown' +
-      (remainMin <= 30 ? " is-urgent" : "") + '"><small>' +
+    var urgent = remainMin <= 30 ? " is-urgent" : "";
+    countdown = '<span class="kid-countdown' + urgent + '"><small>' +
       esc(info.countdownLabel) + '</small><strong data-countdown-text="' +
       child.id + '">' + esc(countdownText(info, now)) + "</strong></span>";
   }
@@ -8498,10 +8694,21 @@ function kidHeadHTML(child, idx, info, now, opts) {
     ? '<button type="button" class="kid-add-btn" data-oneoff-kid="' + child.id +
       '" aria-label="' + esc(child.name) + 'にその日だけ習い事を追加">＋追加</button>'
     : "";
+  var hanamaru = opts.hanamaru
+    ? '<span class="hanamaru-badge">' +
+      hanamaruSVG(opts.hanamaruPop ? "pop" : "") + "花丸</span>"
+    : "";
+  var resetBtn = opts.resetType
+    ? '<button type="button" class="reset-btn kid-head-reset" data-reset-kid="' +
+      child.id + '" data-reset-type="' + opts.resetType +
+      '" data-reset-target="' + opts.resetTarget +
+      '" aria-label="' + esc(child.name) + 'の持ち物をリセット">リセット</button>'
+    : "";
   return '<div class="kid-column-head">' + childAvatarHTML(child, idx) +
     '<span class="kid-head-main"><span class="kid-head-name">' +
-    esc(child.name) + '</span><span class="kid-head-sub">' + esc(sub) +
-    "</span></span>" + countdown + addBtn + "</div>";
+    esc(child.name) + hanamaru +
+    '</span><span class="kid-head-sub">' + esc(sub) +
+    "</span></span>" + countdown + addBtn + resetBtn + "</div>";
 }
 /* 夕方・朝の「いま」持ち物サマリー。グラスは出さず（持ち物タブの楽しみ）、
    セクション別の残り件数と未完了の具体名を少数だけ出す */
@@ -8657,39 +8864,14 @@ function familyScheduleHTML(now, mode) {
 }
 function nowHTML(now, infos) {
   var mode = displayedNowMode || familyMode(now);
-  var chipText = isPreviewing()
-    ? "プレビュー：" + PREVIEW_STEPS[previewStep].label + " " +
-      formatMinutes(previewMinutesFor(previewStep))
-    : modeLabel(mode) + "モード";
-  return '<div class="now-mode-row">' +
-    '<button type="button" class="now-mode-chip' +
-    (isPreviewing() ? " is-preview" : "") + '" data-cycle-preview="1" ' +
-    'aria-label="時間帯ラベル。タップすると朝・昼・夕方夜・深夜朝のプレビューを順に切り替えます">' +
-    esc(chipText) + "</button>" +
-    '<span class="now-mode-hint">タップで朝→昼→夕方・夜→深夜・朝→実時刻</span></div>' +
-    '<div class="now-board mode-' + mode + '">' +
+  /* 時間帯モードの帯は出さない（モード表示とプレビュー切替は
+     トップメニューの時間帯ラベルが担う）。2カラムをその分広く使う。 */
+  return '<div class="now-board mode-' + mode + '">' +
     familyScheduleHTML(now, mode) +
     '<div class="now-kids-columns">' +
     settings.children.map(function (child, idx) {
       return nowKidColumnHTML(child, idx, now);
     }).join("") + "</div></div>";
-}
-function parallelBannerHTML(now, infos) {
-  var mode = familyMode(now);
-  var label = mode === "prep" ? "夕方・夜の準備"
-    : mode === "morning" ? "夜〜朝の確認" : "昼のチェック";
-  var sub = settings.children.map(function (child, idx) {
-    var info = infos[idx];
-    if (!info.countdownTo) {
-      return esc(child.name) + "：" + esc(info.label);
-    }
-    return esc(child.name) + " " + esc(info.countdownLabel) +
-      ' <b data-countdown-text="' + child.id + '">' +
-      esc(countdownText(info, now)) + "</b>";
-  }).join("　・　");
-  return '<div class="mode-banner parallel-banner mode-' + mode + '">' +
-    '<span class="mode-banner-label">' + label + "</span>" +
-    '<span class="mode-banner-sub">' + sub + "</span></div>";
 }
 function kidColumnHTML(child, idx, info, now, type, opts) {
   opts = opts || {};
@@ -8700,22 +8882,29 @@ function kidColumnHTML(child, idx, info, now, type, opts) {
     ? info.label + " ・ 残り" + comp.remaining + "件"
     : (targetDate.getTime() === addDays(now, 1).getTime() ? "明日の習い事" : "今日の習い事") +
       " ・ 残り" + comp.remaining + "件";
-  var title = type === "belongings"
-    ? '忘れもNoボード<span class="today-badge">' + info.label + "</span>"
-    : targetDate.getTime() === addDays(now, 1).getTime() ? "明日の習い事" : "今日の習い事";
+  var title = targetDate.getTime() === addDays(now, 1).getTime()
+    ? "明日の習い事" : "今日の習い事";
+  /* 持ち物は子供ごとの見出し（「忘れもNoボード」）も上部の帯も出さない。
+     対象日と残りは子供の見出しの補助行に、花丸とリセットも
+     同じ見出しに寄せて、リストの場所を広く取る。
+     名前の横の残り時間（ねるまで／出発まで）は見出し内なので残す。
+     各項目のバッジには出さない（狭い列ではみ出すため）。 */
   return '<section class="card kid-column kid-' + (idx + 1) +
     '" data-kid-column="' + child.id + '" tabindex="-1" aria-label="' +
     esc(child.name) + "の" + (type === "belongings" ? "持ち物" : "習い事") + '">' +
     decorHTML(idx * 3 + (type === "belongings" ? 1 : 2)) +
     kidHeadHTML(child, idx, info, now, {
       sub: sub, addOneOff: type === "lessons",
-      hideCountdown: true
+      hanamaru: type === "belongings" && comp.complete,
+      hanamaruPop: animateHanamaruKey === child.id + ":belongings",
+      resetType: type === "belongings" ? "belongings" : "",
+      resetTarget: dateKey(targetDate)
     }) +
     checkerHTML(child, info, type, now, opts.context || type + "-" + child.id, {
       targetDate: targetDate,
-      split: type === "belongings",
       oneCol: true,
       title: title,
+      hideHead: type === "belongings",
       iconType: type === "belongings" ? "backpack" : "book"
     }) + "</section>";
 }
@@ -8745,6 +8934,7 @@ function choreSummaryHTML(now) {
       '" aria-label="' + esc(child.name) + 'の今日のお手伝いをリセット">リセット</button></section>';
   }).join("") + "</div>";
 }
+var openExclusiveInfoId = ""; /* 「どちらか1人」の説明を開いているお手伝い */
 function commonChoresHTML(now) {
   var targetKey = dateKey(now);
   var entries = choresOnDate(now);
@@ -8757,6 +8947,7 @@ function commonChoresHTML(now) {
       return amount !== null;
     }).length;
     var total = item.points || 0;
+    var assignee = choreAssignee(item);
     var sub = "";
     if (doneCount === 2) {
       sub = "二人でやった ・ 合計" + ((amounts[0] || 0) + (amounts[1] || 0)) + "パパス";
@@ -8765,20 +8956,36 @@ function commonChoresHTML(now) {
       sub = '<span class="kid-' + (doneIdx + 1) + '-inline">' +
         esc(settings.children[doneIdx].name) + "</span>がやった ・ " +
         amounts[doneIdx] + "パパス";
-      if (item.exclusive) sub += "（二人でやったら、もう片方も押してね）";
     } else {
       sub = "やったら " + total + "パパス" +
-        (item.exclusive ? " ・ どちらか1人が全額" : " ・ 二人ともできるよ");
+        (assignee === "both" && !item.exclusive ? " ・ 二人ともできるよ" : "");
     }
     if (item.note) sub += " ・ " + esc(item.note);
     var badges = "";
-    if (item.exclusive) badges += '<span class="exclusive-badge">どちらか1人</span>';
+    if (assignee !== "both") {
+      badges += '<span class="assignee-badge kid-' +
+        (assignee === "c1" ? 1 : 2) + '-badge">' +
+        esc(childById(assignee).name) + "だけ</span>";
+    }
+    if (item.exclusive) {
+      /* iボタンは置かず、「どちらか1人」のテキスト自体をタップで説明 */
+      var infoOpen = openExclusiveInfoId === item.id;
+      badges += '<button type="button" class="exclusive-badge exclusive-badge-btn"' +
+        ' data-chore-info="' + esc(item.id) +
+        '" aria-expanded="' + (infoOpen ? "true" : "false") +
+        '" aria-label="「どちらか1人」の説明を' +
+        (infoOpen ? "閉じる" : "開く") + '">どちらか1人</button>';
+    }
     if (entry.dayTotalOverridden) {
       badges += '<span class="today-badge oneoff-badge">今日だけ' +
         (item.basePoints || 0) + "パパス</span>";
     }
     if (doneCount === 2) badges += '<span class="split-badge">二人でやった</span>';
     var actions = settings.children.map(function (child, idx) {
+      /* 片方の子だけのお手伝いはその子のボタンだけ出す。
+         対象を変える前に相手がやっていた日は、取り消せるよう
+         その子のボタンも残す。 */
+      if (!choreForChild(item, child.id) && amounts[idx] === null) return "";
       var amount = amounts[idx];
       var otherAmount = amounts[1 - idx];
       var pressed = amount !== null;
@@ -8797,23 +9004,27 @@ function commonChoresHTML(now) {
         '<span class="chore-kid-name">' + esc(child.name) + "</span>" +
         '<span class="chore-kid-state">' + esc(state) + "</span></button>";
     }).join("");
+    var infoNote = item.exclusive && openExclusiveInfoId === item.id
+      ? '<span class="chore-exclusive-note">どちらか1人がやればOK。' +
+        "先にやった子が全額もらえます。二人でやったら、もう片方のボタンも" +
+        "押して、分けた分を入れてね（合計は" + total + "パパスまで）。</span>"
+      : "";
     return '<li><div class="chore-row' + (doneCount ? " is-done" : "") + '">' +
       '<div class="chore-row-main"><span class="chore-row-icon">' +
       miniIconSVG(choreIconType(item)) + '</span><span class="chore-row-text">' +
       '<span class="chore-row-label">' + esc(item.label) + badges + "</span>" +
       '<span class="chore-row-sub">' + sub + "</span></span>" +
       '<span class="point-badge">+' + total + 'パパス</span></div>' +
+      infoNote +
       '<div class="chore-actions">' + actions + "</div></div></li>";
   }).join("");
   if (!entries.length) {
     rows = '<li class="chore-empty">今日できるお手伝いはなし</li>';
   }
+  /* タイトルと説明は出さず、リストの場所を広く取る。
+     排他の説明は「どちらか1人」のテキストをタップして開く。 */
   return '<section class="card fill-card common-chore-card" aria-label="お手伝い">' +
     decorHTML(6) +
-    '<div class="section-head"><h2>' + miniIconSVG("coin", "is-small") +
-    'みんなのお手伝い</h2><span class="spacer"></span>' +
-    '<span class="family-tag">2人共通</span></div>' +
-    '<p class="chore-note-line">やった子のボタンを押してね。「どちらか1人」のものは先にやった子が全額、二人でやったらもう片方も押して分けた分を入れてね。</p>' +
     '<div class="list-wrap" data-scroll-key="check:tasks"><ul class="common-chore-list' +
     densityClass(entries.length) + '">' + rows + "</ul></div></section>";
 }
@@ -9188,7 +9399,7 @@ function checkerHTML(child, info, type, now, context, opts) {
     itemsHtml = entries.map(itemHTML).join("");
   }
   var titleText = opts.title || (type === "belongings"
-    ? esc(child.name) + 'の忘れもNoボード<span class="today-badge">' + info.label + "</span>"
+    ? esc(child.name) + "の" + info.label
     : type === "lessons"
       ? esc(child.name) + "の" +
         (targetKey === dateKey(now) ? "今日の習い事" : "明日の習い事")
@@ -9201,10 +9412,26 @@ function checkerHTML(child, info, type, now, context, opts) {
       hanamaruSVG(animateHanamaruKey === child.id + ":" + type ? "pop" : "") +
       "花丸</span>"
     : "";
+  /* 完成後にタップで持ち物へ戻したときだけ、グラスへ戻る小さなボタンを出す */
+  var glassState = type === "belongings"
+    ? glassViewState[glassStateKey(child.id, targetKey)] : "";
+  var showDoneGlass = type === "belongings" && comp.complete &&
+    glassState !== "list";
+  var showTempGlass = type === "belongings" && !comp.complete &&
+    glassState === "temp";
+  /* 登場アニメーションは隠れた状態から出る1回だけ（再描画では再生しない） */
+  var glassEntering = type === "belongings" &&
+    glassEnterKey === glassStateKey(child.id, targetKey);
+  var reopenBtn = (type === "belongings" && comp.complete && !showDoneGlass)
+    ? '<button type="button" class="glass-reopen-btn" data-glass-show="' +
+      child.id + '" data-glass-target="' + targetKey + '" aria-label="' +
+      esc(child.name) + 'のフルーツポンチを見る">ポンチを見る</button>'
+    : "";
   var progress = '<div class="progress"><div class="progress-bar">' +
     '<div class="progress-fill" data-fill="' + child.id + ":" + type + ":" + targetKey + '"></div></div>' +
     '<span class="progress-count" data-count="' + child.id + ":" + type + ":" + targetKey + '"></span>' +
-    '<span class="progress-msg" data-msg="' + child.id + ":" + type + ":" + targetKey + '" aria-live="polite"></span></div>';
+    '<span class="progress-msg" data-msg="' + child.id + ":" + type + ":" + targetKey + '" aria-live="polite"></span>' +
+    reopenBtn + "</div>";
   var list = type === "belongings" && entries.length
     ? '<div class="list-wrap" data-scroll-key="check:' + context +
       '"><div class="bel-sections' +
@@ -9212,28 +9439,39 @@ function checkerHTML(child, info, type, now, context, opts) {
     : '<div class="list-wrap" data-scroll-key="check:' + context +
       '"><ul class="check-list">' + itemsHtml + "</ul></div>";
   var body;
-  if (type === "belongings" && opts.split) {
-    body = '<div class="checker-body is-split">' +
-      '<div class="glass-col">' + glassHTML(child, entries, info, true) + "</div>" +
-      '<div class="list-col">' + progress + list + "</div></div>";
+  if (type === "belongings" && showDoneGlass) {
+    /* 全部完成：その日はグラスを常時表示。タップで持ち物へ戻る */
+    body = '<div class="checker-body is-belongings">' + progress +
+      '<button type="button" class="glass-done' +
+      (glassEntering ? " is-entering" : "") + '" data-glass-hide="' +
+      child.id + '" data-glass-target="' + targetKey + '" aria-label="' +
+      esc(child.name) + 'のフルーツポンチ完成。タップで持ち物に戻る">' +
+      glassHTML(child, entries, info, true) +
+      '<span class="glass-done-hint">タップで持ち物に戻る</span></button></div>';
   } else if (type === "belongings") {
-    body = '<div class="checker-body is-stack">' +
-      '<div class="glass-col">' +
-      glassHTML(child, entries, info, !!opts.forceLargeGlass).replace(
-        'class="glass-wrap"', 'class="glass-wrap glass-stack"') +
-      '</div><div class="list-col">' + progress + list + "</div></div>";
+    /* 普段はリストを列いっぱいに。グラスは入れた／外したときだけ
+       リストの上に一時表示する（タップは下のリストに通す） */
+    body = '<div class="checker-body is-belongings">' +
+      progress + list +
+      (showTempGlass
+        ? '<div class="glass-pop' + (glassEntering ? " is-entering" : "") +
+          '" aria-hidden="true">' +
+          glassHTML(child, entries, info, true) + "</div>"
+        : "") +
+      "</div>";
   } else {
     body = '<div class="checker-body">' + progress + list + "</div>";
   }
+  var head = opts.hideHead ? ""
+    : '<div class="section-head"><h2>' + title + "</h2>" + hanamaru +
+      '<span class="spacer"></span>' +
+      '<button type="button" class="reset-btn" data-reset-kid="' + child.id +
+      '" data-reset-type="' + type + '" data-reset-target="' + targetKey + '">リセット</button></div>';
   return '<div class="checker checker-' + type +
     (type === "belongings" ? "" : " checker-tasks") +
     (opts.oneCol ? " list-1col" : " list-2col") +
     densityClass(entries.length + belSections.length) + '">' +
-    '<div class="section-head"><h2>' + title + "</h2>" + hanamaru +
-    '<span class="spacer"></span>' +
-    '<button type="button" class="reset-btn" data-reset-kid="' + child.id +
-    '" data-reset-type="' + type + '" data-reset-target="' + targetKey + '">リセット</button></div>' +
-    body + "</div>";
+    head + body + "</div>";
 }
 
 function updateTabBadges(now, infos) {
@@ -9275,6 +9513,9 @@ function setView(name) {
     tabs[j].className = "section-tab" + (active ? " is-active" : "");
     tabs[j].setAttribute("aria-selected", active ? "true" : "false");
   }
+  /* トップメニュー（日付・天気・ごみ）はダッシュボード（いま）だけ。
+     他の画面では隠して、その分表示領域を広く取る */
+  $("topbar").hidden = name !== "now";
   /* 大人向け詳細の表示中は子供向けタブを隠して切り分ける */
   $("sectionTabs").hidden = name === "info";
   if (name === "info") document.body.classList.add("info-open");
@@ -9567,8 +9808,10 @@ function renderKids() {
   $("nowInner").innerHTML = nowHTML(now, infos);
 
   /* 持ち物・習い事は子供切り替えなしで2人並列にし、
-     横向きでは左右、スマホ縦では上下2段で直接チェックできる。 */
-  $("belongingsInner").innerHTML = parallelBannerHTML(now, infos) +
+     横向きでは左右、スマホ縦では上下2段で直接チェックできる。
+     持ち物は上部の帯を出さず、子供の領域をその分広く取る
+     （名前の横の残り時間は見出し内に出す）。 */
+  $("belongingsInner").innerHTML =
     '<div class="parallel-kids">' +
     settings.children.map(function (child, idx) {
       return kidColumnHTML(child, idx, infos[idx], now, "belongings", {
@@ -9595,7 +9838,7 @@ function renderKids() {
       });
     }).join("") + "</div>";
 
-  /* お手伝いは2人共通リスト。各行に子供ごとのボタンを置く。 */
+  /* お手伝いは共通リスト。各行に対象の子のボタンを置く。 */
   $("tasksInner").innerHTML = choreSummaryHTML(now) + commonChoresHTML(now);
 
   $("stampInner").innerHTML =
@@ -9607,6 +9850,11 @@ function renderKids() {
   animateFruitKey = "";
   animateStampKey = "";
   animateHanamaruKey = "";
+  /* グラス登場・フルーツ遅延は直後の1回の描画でだけ効かせる。
+     後片付け等の再描画でグラスが再登場したり、
+     フルーツの動きが最初からやり直しになったりしない。 */
+  glassEnterKey = "";
+  fruitAnimDelayKey = "";
 
   bindDashboardControls();
   settings.children.forEach(function (child) {
@@ -9628,6 +9876,17 @@ function bindDashboardControls() {
   var cycleBtns = root.querySelectorAll("[data-cycle-preview]");
   for (var cy = 0; cy < cycleBtns.length; cy++) {
     cycleBtns[cy].addEventListener("click", cyclePreview);
+  }
+  var choreInfoBtns = root.querySelectorAll("[data-chore-info]");
+  for (var ib = 0; ib < choreInfoBtns.length; ib++) {
+    choreInfoBtns[ib].addEventListener("click", function () {
+      var choreId = this.getAttribute("data-chore-info");
+      openExclusiveInfoId = openExclusiveInfoId === choreId ? "" : choreId;
+      renderKids();
+      if (/^[A-Za-z0-9_-]+$/.test(choreId)) {
+        focusInView('[data-chore-info="' + choreId + '"]');
+      }
+    });
   }
   var calBtns = root.querySelectorAll("[data-cal-nav]");
   for (var ci = 0; ci < calBtns.length; ci++) {
@@ -9759,7 +10018,11 @@ function bindDashboardControls() {
       /* 排他お手伝いを相手がやった状態で押したら、分割入力を開く */
       if (type === "chores") {
         var chore = choreById(itemId);
-        if (chore && chore.exclusive &&
+        /* 片方の子だけのお手伝いは、対象でない子は新たに押せない
+           （対象を変える前にやっていた分の取り消しはできる） */
+        if (chore && !choreForChild(chore, cid) &&
+            choreAmount(cid, itemId, targetKey) === null) return;
+        if (chore && choreExclusive(chore) &&
             choreAmount(cid, itemId, targetKey) === null &&
             choreAmount(otherChildId(cid), itemId, targetKey) !== null) {
           openSplitDialog(cid, chore, targetKey, key, context);
@@ -9768,6 +10031,13 @@ function bindDashboardControls() {
       }
       var wasComplete = type !== "chores" &&
         completionFor(cid, type, targetDate).complete;
+      /* タップ前にグラスが出ていたか。出ていなかったときだけ
+         登場アニメーションを再生し、フルーツは少し待ってから動かす。
+         出ていたときは再登場させず、フルーツもすぐ入る／出る。 */
+      var glassWasVisible = type === "belongings" &&
+        (glassViewState[glassStateKey(cid, targetKey)] === "temp" ||
+         (wasComplete &&
+          glassViewState[glassStateKey(cid, targetKey)] !== "list"));
       var stampedBefore = {};
       [addDays(clickNow, -1), clickNow].forEach(function (d) {
         stampedBefore[dateKey(d)] = isStamped(cid, dateKey(d));
@@ -9811,6 +10081,9 @@ function bindDashboardControls() {
           leavingFruit = { key: key, targetKey: targetKey,
                            fruit: outFruit || FRUITS[0] };
           if (fruitOutTimer) clearTimeout(fruitOutTimer);
+          /* グラス登場を待つ分（0.42秒）だけ後片付けも遅らせる。
+             この再描画ではグラスは再登場しない（登場フラグは
+             直前の描画で消費済み）ので、抜けたあと静かに残る。 */
           fruitOutTimer = setTimeout(function () {
             fruitOutTimer = null;
             if (animateFruitOutKey === key) {
@@ -9818,7 +10091,7 @@ function bindDashboardControls() {
               if (leavingFruit && leavingFruit.key === key) leavingFruit = null;
               if ($("adminView").hidden) renderKids();
             }
-          }, 480);
+          }, glassWasVisible ? 480 : 920);
         }
       }
       if (!done && !wasComplete && type !== "chores" &&
@@ -9830,9 +10103,48 @@ function bindDashboardControls() {
         var k = dateKey(d);
         if (!stampedBefore[k] && isStamped(cid, k)) animateStampKey = k + ":" + cid;
       });
+      if (type === "belongings") {
+        /* 入れた／外したときだけグラスを一時表示。
+           全部完成したら常時表示に切り替える */
+        if (completionFor(cid, "belongings", targetDate).complete) {
+          clearGlassTempTimer(glassStateKey(cid, targetKey));
+          glassViewState[glassStateKey(cid, targetKey)] = "done";
+        } else {
+          showGlassTemp(cid, targetKey);
+        }
+        /* 隠れていたグラスが出るときだけ登場を再生し、
+           フルーツはグラスが落ち着いてから入る／出る */
+        glassEnterKey = glassWasVisible ? "" : glassStateKey(cid, targetKey);
+        fruitAnimDelayKey = glassWasVisible ? "" : key;
+      }
       saveSettings();
       renderKids();
-      focusInView('[data-check="' + key + '"][data-context="' + context + '"]');
+      if (type === "belongings" &&
+          completionFor(cid, "belongings", targetDate).complete) {
+        focusInView('[data-glass-hide="' + cid + '"]');
+      } else {
+        focusInView('[data-check="' + key + '"][data-context="' + context + '"]');
+      }
+    });
+  }
+  var glassHideBtns = root.querySelectorAll("[data-glass-hide]");
+  for (var gh = 0; gh < glassHideBtns.length; gh++) {
+    glassHideBtns[gh].addEventListener("click", function () {
+      var gcid = this.getAttribute("data-glass-hide");
+      var gtarget = this.getAttribute("data-glass-target");
+      glassViewState[glassStateKey(gcid, gtarget)] = "list";
+      renderKids();
+      focusInView('[data-glass-show="' + gcid + '"]');
+    });
+  }
+  var glassShowBtns = root.querySelectorAll("[data-glass-show]");
+  for (var gs2 = 0; gs2 < glassShowBtns.length; gs2++) {
+    glassShowBtns[gs2].addEventListener("click", function () {
+      var gcid = this.getAttribute("data-glass-show");
+      var gtarget = this.getAttribute("data-glass-target");
+      glassViewState[glassStateKey(gcid, gtarget)] = "done";
+      renderKids();
+      focusInView('[data-glass-hide="' + gcid + '"]');
     });
   }
   var resets = root.querySelectorAll("[data-reset-kid]");
@@ -9864,6 +10176,8 @@ function bindDashboardControls() {
         settings.checks[targetKey] = day;
         animateFruitOutKey = "";
         leavingFruit = null;
+        clearGlassTempTimer(glassStateKey(cid, targetKey));
+        delete glassViewState[glassStateKey(cid, targetKey)];
         if (fruitOutTimer) { clearTimeout(fruitOutTimer); fruitOutTimer = null; }
       }
       syncStamps(new Date());
@@ -10546,9 +10860,22 @@ function renderAdminChores() {
       '<button type="button" class="icon-btn" data-chore-act="down" data-index="' + i + '" aria-label="下へ">↓</button>' +
       '<button type="button" class="icon-btn del" data-chore-act="del" data-index="' + i + '" aria-label="削除">✕</button>' +
       "</div>" +
-      '<label class="edit-toggle"><input type="checkbox" data-chore-exclusive="' + i + '"' +
-      (chore.exclusive ? " checked" : "") +
-      " />排他（どちらか1人がやればよい。二人でやったら分ける）</label>" +
+      '<label class="chore-assignee-label">対象' +
+      '<select class="select-input" data-chore-assignee="' + i +
+      '" aria-label="お手伝いの対象">' +
+      '<option value="both"' +
+      (choreAssignee(chore) === "both" ? " selected" : "") + ">両方</option>" +
+      settings.children.map(function (child) {
+        return '<option value="' + child.id + '"' +
+          (choreAssignee(chore) === child.id ? " selected" : "") + ">" +
+          esc(child.name) + "だけ</option>";
+      }).join("") + "</select></label>" +
+      /* 片方の子だけなら排他の設定は不要なので出さない */
+      (choreAssignee(chore) === "both"
+        ? '<label class="edit-toggle"><input type="checkbox" data-chore-exclusive="' + i + '"' +
+          (chore.exclusive ? " checked" : "") +
+          " />排他（どちらか1人がやればよい。二人でやったら分ける）</label>"
+        : "") +
       '<div class="weekday-checks" aria-label="実施できる曜日">' + checks + "</div>" +
       "</div>";
   }).join("") : '<p class="edit-empty">お手伝いはまだありません。</p>';
@@ -11128,6 +11455,9 @@ function renderAdminTodayChores() {
       ? (who.length === 2 ? "二人でやった：" : "やった人：") + who.join(" ・ ")
       : "未実施";
     var inputs = settings.children.map(function (child, i) {
+      /* 片方の子だけのお手伝いはその子の金額だけ。
+         対象を変える前に相手がやっていた分は直せるよう残す */
+      if (!choreForChild(chore, child.id) && amounts[i] === null) return "";
       return "<label>" + esc(child.name) +
         '<input class="text-input" type="number" min="0" max="999" step="1" value="' +
         (amounts[i] === null ? "" : amounts[i]) +
@@ -11138,9 +11468,14 @@ function renderAdminTodayChores() {
     return '<div class="today-row' + (who.length ? " is-done" : "") + '">' +
       '<div class="today-row-main"><span class="today-row-name">' +
       esc(chore.label) + "</span>" +
-      (chore.exclusive
-        ? '<span class="exclusive-badge">排他・合計' + chore.points + "まで</span>"
-        : '<span class="auto-badge">' + chore.points + "パパス</span>") +
+      (choreAssignee(chore) !== "both"
+        ? '<span class="assignee-badge kid-' +
+          (choreAssignee(chore) === "c1" ? 1 : 2) + '-badge">' +
+          esc(childById(choreAssignee(chore)).name) + "だけ・" +
+          chore.points + "パパス</span>"
+        : chore.exclusive
+          ? '<span class="exclusive-badge">排他・合計' + chore.points + "まで</span>"
+          : '<span class="auto-badge">' + chore.points + "パパス</span>") +
       (entry.dayTotalOverridden
         ? '<span class="today-badge oneoff-badge">今日だけ金額変更中（マスタ ' +
           chore.basePoints + "パパス）</span>"
@@ -11170,7 +11505,7 @@ function adjustChoreAmountsForTotal(st, chore, newTotal) {
   if (!st) return;
   var has1 = typeof st.c1 === "number", has2 = typeof st.c2 === "number";
   if (!has1 && !has2) return;
-  if (!chore.exclusive) {
+  if (!choreExclusive(chore)) {
     if (has1) st.c1 = newTotal;
     if (has2) st.c2 = newTotal;
   } else if (has1 && has2) {
@@ -11181,7 +11516,7 @@ function adjustChoreAmountsForTotal(st, chore, newTotal) {
     st.c2 = newTotal - st.c1;
   } else if (has1) st.c1 = newTotal;
   else st.c2 = newTotal;
-  st.total = chore.exclusive ? newTotal
+  st.total = choreExclusive(chore) ? newTotal
     : Math.max(newTotal, (st.c1 || 0) + (st.c2 || 0));
 }
 
@@ -11586,7 +11921,12 @@ function bindAdminToday() {
       var input = $("adminTodayChores").querySelector(
         '[data-admin-chore-amount="' + choreId + '"][data-admin-chore-kid="' +
         child.id + '"]');
-      var raw = input ? input.value.trim() : "";
+      /* 入力欄が出ていない子（対象でない子）の記録はそのまま残す */
+      if (!input) {
+        amounts[child.id] = choreAmount(child.id, choreId, todayKey);
+        return;
+      }
+      var raw = input.value.trim();
       if (raw === "") { amounts[child.id] = null; return; }
       var v = parseInt(raw, 10);
       if (isNaN(v) || v < 0 || v > 999) valid = false;
@@ -11617,7 +11957,7 @@ function bindAdminToday() {
       amounts.c2 = typeof tmpState.c2 === "number" ? tmpState.c2 : null;
     }
     var sum = (amounts.c1 || 0) + (amounts.c2 || 0);
-    if (chore.exclusive && sum > total) {
+    if (choreExclusive(chore) && sum > total) {
       adminChoreMsg = "排他のお手伝いは合計が今日の金額（" + total +
         "パパス）を超えられません（いま " + sum + "パパス）";
       renderAdminTodayToolbar();
@@ -11645,8 +11985,8 @@ function bindAdminToday() {
       }
     } else {
       var st = ensureChoreState(todayKey, chore);
-      st.label = chore.label; st.exclusive = !!chore.exclusive;
-      st.total = chore.exclusive ? total : Math.max(total, sum);
+      st.label = chore.label; st.exclusive = choreExclusive(chore);
+      st.total = choreExclusive(chore) ? total : Math.max(total, sum);
       ["c1", "c2"].forEach(function (cid) {
         if (amounts[cid] === null) delete st[cid];
         else st[cid] = amounts[cid];
@@ -12721,9 +13061,25 @@ function bindAdmin() {
   $("adminChores").addEventListener("change", function (e) {
     var el = e.target;
     if (!el.getAttribute) return;
+    if (el.getAttribute("data-chore-assignee") !== null) {
+      var target = settings.chores[Number(el.getAttribute("data-chore-assignee"))];
+      if (target) {
+        target.assignee = (el.value === "c1" || el.value === "c2")
+          ? el.value : "both";
+        /* 片方の子だけなら排他は不要。両方に戻したときも勝手に
+           排他にならないよう、ここでOFFにしておく */
+        if (target.assignee !== "both") target.exclusive = false;
+        saveSettings();
+        renderAdminChores(); /* 排他チェックの出し入れ */
+      }
+      return;
+    }
     if (el.getAttribute("data-chore-exclusive") !== null) {
       var chore = settings.chores[Number(el.getAttribute("data-chore-exclusive"))];
-      if (chore) { chore.exclusive = !!el.checked; saveSettings(); }
+      if (chore) {
+        chore.exclusive = choreAssignee(chore) === "both" && !!el.checked;
+        saveSettings();
+      }
       return;
     }
     if (el.getAttribute("data-chore-day") !== null) {
@@ -13550,6 +13906,13 @@ function parseSheetText(text, current) {
       err(row, "排他は ○／×（ON／OFF）で書いてください");
       return;
     }
+    /* 子供欄で対象を決める。空欄・両方＝両方、1人目／2人目／名前＝その子だけ */
+    var childIds = resolveChildren(row.child, true);
+    if (!childIds) {
+      err(row, "子供欄が分かりません（1人目／2人目／両方、または子供の名前）");
+      return;
+    }
+    var assignee = childIds.length === 1 ? childIds[0] : "both";
     var weekdays = parseSheetWeekdays(row.weekday);
     if (!weekdays) {
       err(row, "曜日が読み取れません（空欄・毎日は全曜日、月・水なども可）");
@@ -13558,7 +13921,9 @@ function parseSheetText(text, current) {
     choreLabels[label] = true;
     plan.data.chores.push({
       label: label.slice(0, 60), note: sheetTrim(row.memo).slice(0, 60),
-      points: amount, exclusive: exclusive === true,
+      points: amount, assignee: assignee,
+      /* 片方の子だけなら排他は不要（書いてあってもOFFにする） */
+      exclusive: assignee === "both" && exclusive === true,
       days: weekdays.common ? [] : weekdays.days
     });
     ok("chores");
@@ -13780,7 +14145,8 @@ function applySheetPlan(plan) {
       var old = oldChoreByLabel[c.label];
       return {
         id: old ? old.id : uid(), label: c.label, note: c.note,
-        points: c.points, exclusive: c.exclusive, days: c.days
+        points: c.points, assignee: choreAssignee(c),
+        exclusive: choreExclusive(c), days: c.days
       };
     });
   }
@@ -13898,8 +14264,11 @@ function sheetRowsFromSettings() {
       : chore.days.slice().sort(function (a, b) {
           return ((a + 6) % 7) - ((b + 6) % 7);
         }).map(function (d) { return WEEKDAYS[d]; }).join("・");
-    row("お手伝い", "", weekday, chore.label, "", "", "", "", "", "", "",
-      chore.points || 0, chore.exclusive ? "○" : "×", "",
+    row("お手伝い",
+      choreAssignee(chore) === "both" ? "両方"
+        : (choreAssignee(chore) === "c1" ? "1人目" : "2人目"),
+      weekday, chore.label, "", "", "", "", "", "", "",
+      chore.points || 0, choreExclusive(chore) ? "○" : "×", "",
       chore.note || "");
   });
   SCOPES.forEach(function (scope) {
@@ -13926,7 +14295,7 @@ function sheetTemplateCSV() {
     "# 家族向けダッシュボード 設定シート（記入例入りテンプレート）",
     "# この行のような # で始まる行と空行は取り込み時に無視されます。例を書き換えて使ってください。",
     "# シートに書かれた種別だけが置き換わり、書かれていない種別は現在の設定のまま残ります。",
-    "# 子供欄は 1人目 / 2人目 / 両方、曜日は 月〜日・毎日・月・火・平日、自動完了と排他は ○ / × で書けます。",
+    "# 子供欄は 1人目 / 2人目 / 両方、曜日は 月〜日・毎日・月・火・平日、自動完了と排他は ○ / × で書けます。お手伝いの子供欄で対象（両方／片方の子だけ）を決め、片方の子だけなら排他は不要です。",
     "# フルーツはチェックしたときに自動で選ばれるので、シートには書きません。習い事マスタの持ち物は「、」区切りです。",
     "# 持ち物の区分は 学校／その他（空欄は学校）。リストでは学校・習い事ごと・その他に分かれて表示されます。",
     "# 子供の色は「色」列に #2563eb のような色コード、または 青・オレンジ などの色名で書けます。"
@@ -13959,12 +14328,12 @@ function sheetTemplateCSV() {
   row("曜日配置", "両方", "毎日", "ドリル", "", "", "", "", "", "", "", "", "", "", "");
   row("曜日配置", "両方", "毎日", "宿題をやる", "", "", "", "", "", "", "", "",
     "", "");
-  row("お手伝い", "", "毎日", "お風呂掃除", "", "", "", "", "", "", "", 50,
+  row("お手伝い", "両方", "毎日", "お風呂掃除", "", "", "", "", "", "", "", 50,
     "○", "", "排他ON：どちらか1人がやればよい");
-  row("お手伝い", "", "毎日", "くつそろえ", "", "", "", "", "", "", "", 10,
+  row("お手伝い", "両方", "毎日", "くつそろえ", "", "", "", "", "", "", "", 10,
     "×", "", "");
-  row("お手伝い", "", "土・日", "玄関の掃除", "", "", "", "", "", "", "", 30,
-    "○", "", "実施できる曜日を限定する例");
+  row("お手伝い", "1人目", "土・日", "玄関の掃除", "", "", "", "", "", "", "", 30,
+    "×", "", "1人目だけのお手伝い（排他は不要）。実施できる曜日を限定する例");
   row("持ち物", "両方", "毎日", "水筒", "", "", "", "", "", "", "", "", "",
     "", "", "学校");
   row("持ち物", "両方", "毎日", "ハンカチ", "", "", "", "", "", "", "", "", "", "", "学校");
@@ -14064,7 +14433,10 @@ function sheetPlanDetailLines(plan) {
       detail = "展開後 " + plan.expanded.placements + "件";
     } else if (kind === "chores") {
       detail = plan.data.chores.map(function (c) {
-        return c.label + " " + c.points + "パパス" + (c.exclusive ? "・排他" : "");
+        return c.label + " " + c.points + "パパス" +
+          (choreAssignee(c) === "both"
+            ? (c.exclusive ? "・排他" : "")
+            : "・" + (choreAssignee(c) === "c1" ? "1人目" : "2人目") + "だけ");
       }).join("、");
     } else if (kind === "belongings") {
       detail = "展開後 " + plan.expanded.belongings + "件";
